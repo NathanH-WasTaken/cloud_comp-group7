@@ -141,7 +141,7 @@ main {
     line-height: 1.05;
 }
 
-.search-header > p:last-child {
+.search-header>p:last-child {
     margin: 0;
     color: #40516a;
     font-size: 18px;
@@ -351,17 +351,20 @@ main {
     cursor: pointer;
     list-style: none;
 }
+
 .gallery-grid .anime-card-media {
     height: 240px;
 }
+
 .gallery-grid .anime-card-media img {
     object-fit: contain;
 }
+
 .anime-card summary::-webkit-details-marker {
     display: none;
 }
 
-.add-btn{
+.add-btn {
     margin-bottom: 20px;
     padding: 12px 20px;
     border: none;
@@ -372,6 +375,41 @@ main {
     cursor: pointer;
 }
 
-.add-btn:hover{
+.add-btn:hover {
     background: #1a3560;
+}
+
+.login-box {
+    max-width: 420px;
+    margin: 16px auto;
+    padding: 16px;
+    text-align: center;
+    background: #13294b;
+    color: #e6edf7;
+    border-radius: 12px;
+}
+
+.login-box input {
+    width: 80%;
+    padding: 8px;
+    margin: 4px 0;
+    border-radius: 6px;
+    border: 0;
+}
+
+.login-box button {
+    padding: 8px 20px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: #5ab0ff;
+    color: #0b1f3a;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-error {
+    color: #ff9b9b;
+    font-size: 14px;
+    min-height: 18px;
 }

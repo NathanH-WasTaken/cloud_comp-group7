@@ -21,6 +21,21 @@
 
     <h1 style="text-align:center">Downloads Page</h1>
 
+    <div class="login-box" id="login-box">
+        <p>Sign in to download music</p>
+        <form id="login-form">
+            <input type="email" id="email" placeholder="Email" required><br>
+            <input type="password" id="password" placeholder="Password" required><br>
+            <button type="submit">Sign in</button>
+        </form>
+        <p class="login-error" id="login-error"></p>
+    </div>
+
+    <div class="login-box" id="signed-in-box" style="display:none">
+        <span id="user-email"></span> &nbsp;
+        <button id="signout-btn">Sign out</button>
+    </div>
+
     <div class="card-grid">
 
         <div class="card">
@@ -31,7 +46,7 @@
                 <p>Length: 3:56</p>
             </div>
             <img src="download_images/DemonSlayer.jpg" alt="Video Name">
-            <a class="download-btn"
+            <a class="download-btn music-btn"
                 href="https://group7-anime-downloads.s3.us-east-2.amazonaws.com/animeDownloads/DemonSlayerAudio.mp3"
                 download>&#8595;</a>
         </div>
@@ -70,7 +85,7 @@
                 <p>Length: 4:00</p>
             </div>
             <img src="download_images/OnePiece.jpg" alt="Video Name">
-            <a class="download-btn"
+            <a class="download-btn music-btn"
                 href="https://group7-anime-downloads.s3.us-east-2.amazonaws.com/animeDownloads/OnePieceAudio.mp3"
                 download>&#8595;</a>
         </div>
@@ -109,7 +124,7 @@
                 <p>Length: 1:32</p>
             </div>
             <img src="download_images/AOT.jpg" alt="Video Name">
-            <a class="download-btn"
+            <a class="download-btn music-btn"
                 href="https://group7-anime-downloads.s3.us-east-2.amazonaws.com/animeDownloads/AOTAudio.mp3"
                 download>&#8595;</a>
         </div>
@@ -147,6 +162,80 @@
         <p>Cloud Computing 3962</p>
         <p>Planned for deployment with AWS S3, Elastic Beanstalk, DynamoDB, and Cognito</p>
     </footer>
+
+    <script>
+
+        const REGION = "us-east-2";
+        const CLIENT_ID = "2pfld5e2gt378lm1qhfg57tade";
+
+        // =====================================================
+
+        function getEmail() {
+            const token = sessionStorage.getItem("id_token");
+            if (!token) return null;
+            const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+            return payload.exp * 1000 > Date.now() ? payload.email : null;
+        }
+
+        async function signIn(email, password) {
+            const res = await fetch("https://cognito-idp." + REGION + ".amazonaws.com/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-amz-json-1.1",
+                    "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth"
+                },
+                body: JSON.stringify({
+                    AuthFlow: "USER_PASSWORD_AUTH",
+                    ClientId: CLIENT_ID,
+                    AuthParameters: { USERNAME: email, PASSWORD: password }
+                })
+            });
+            const data = await res.json();
+            if (data.AuthenticationResult) {
+                sessionStorage.setItem("id_token", data.AuthenticationResult.IdToken);
+                return "";
+            }
+            if (data.ChallengeName) return "This account needs a permanent password set first.";
+            return data.message || "Sign in failed.";
+        }
+
+        function updatePage() {
+            const email = getEmail();
+            document.getElementById("login-box").style.display = email ? "none" : "block";
+            document.getElementById("signed-in-box").style.display = email ? "block" : "none";
+            document.getElementById("user-email").textContent = email ? "Signed in as " + email : "";
+            document.querySelectorAll(".music-btn").forEach(btn => {
+                btn.innerHTML = email ? "&#8595;" : "&#128274;";
+            });
+        }
+
+        document.getElementById("login-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            const error = await signIn(
+                document.getElementById("email").value,
+                document.getElementById("password").value
+            );
+            document.getElementById("login-error").textContent = error;
+            updatePage();
+        });
+
+        document.getElementById("signout-btn").addEventListener("click", () => {
+            sessionStorage.removeItem("id_token");
+            updatePage();
+        });
+
+        document.querySelectorAll(".music-btn").forEach(btn => {
+            btn.addEventListener("click", e => {
+                if (!getEmail()) {
+                    e.preventDefault();
+                    document.getElementById("login-box").scrollIntoView({ behavior: "smooth" });
+                    document.getElementById("email").focus();
+                }
+            });
+        });
+
+        updatePage();
+    </script>
 </body>
 
 </html>
