@@ -11,11 +11,25 @@ try {
     }
 }
 
-const { animeData, filterAnime } = searchModule;
+const { filterAnime, fetchAnime } = searchModule;
+const animeData = require('../mock-anime.json');
 
 test('provides at least ten local anime entries', () => {
     assert.ok(Array.isArray(animeData), 'animeData should be an array');
     assert.ok(animeData.length >= 10, 'animeData should contain at least ten entries');
+});
+
+test('loads anime from the API instead of browser sample data', async () => {
+    const records = [{ title: 'API title', genre: 'Action', description: 'From DynamoDB' }];
+    const result = await fetchAnime(async (url) => {
+        assert.equal(url, '/api/anime');
+        return { ok: true, json: async () => records };
+    });
+    assert.deepEqual(result, records);
+});
+
+test('does not replace an API failure with mock data', async () => {
+    await assert.rejects(fetchAnime(async () => ({ ok: false, status: 502 })), /502/);
 });
 
 test('matches partial titles without case sensitivity', () => {
