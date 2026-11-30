@@ -1,13 +1,13 @@
-const MAX_BYTE_SIZE = 500 * 1024;
+const MAX_IMAGE_SIZE = 500 * 1024;
 
 const grid = document.querySelector("#gallery-grid");
-const message = document.querySelector("gallery-message");
-const form = document.querySelector("add-form");
+const message = document.querySelector("#gallery-message");
+const form = document.querySelector("#add-form");
 
 async function fetchAnime() {
-  const reponse = await fetch("/api/anime");
+  const response = await fetch("/api/anime");
   if (!response.ok) {
-    throw new error(`Anime API returned ${response.status}`);
+    throw new Error(`Anime API returned ${response.status}`);
   }
   return response.json();
 }
@@ -33,7 +33,7 @@ function createCard(anime) {
 
   const heading = document.createElement("div");
   heading.className = "anime-card-content";
-  const title = document.createELement("h2");
+  const title = document.createElement("h2");
   title.textContent = anime.title;
   heading.appendChild(title);
 
@@ -83,7 +83,7 @@ async function addAnime(event) {
   try {
     const response = await fetch("/api/anime", {
       method: "POST",
-      headers: { "Content-Type": "Application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: document.querySelector("#title").value,
         genre: document.querySelector("#genre").value,
@@ -97,7 +97,7 @@ async function addAnime(event) {
       return;
     }
     if (!response.ok) {
-      message.textContent = "That anime is already in the gallery.";
+      message.textContent = "Could not save the anime. Please try again.";
       return;
     }
     form.reset();
