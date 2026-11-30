@@ -38,10 +38,26 @@ Open `http://localhost:8080/search.html`. Mock mode explicitly uses `mock-anime.
 To test against a real table locally, use `AWS_DATA_MODE=dynamodb` and provide a region and credentials through the normal AWS SDK credential chain (for example, an AWS profile):
 
 ```sh
-PORT=8080 AWS_DATA_MODE=dynamodb AWS_REGION=us-east-2 DYNAMODB_TABLE=Anime npm start
+PORT=8080 AWS_DATA_MODE=dynamodb AWS_REGION=us-west-2 DYNAMODB_TABLE=Anime npm start
 ```
 
 Replace the example region and table name with yours. The default table name is `Anime`. The table must contain items with string `title` and `genre` attributes and a string `description` attribute; `image` is an optional URL or site-relative path. Genre values should match the options in `search.html` for filtering. The API scans all pages and returns the records as JSON. A DynamoDB error returns HTTP 502; mock records are never substituted in DynamoDB mode.
+
+### Import the sample anime
+
+`scripts/import-anime.js` uses the 12 records in `mock-anime.json` and derives stable `animeId` values from their titles (`Demon Slayer` becomes `demon-slayer`). The default dry-run lists all 12 candidates without contacting AWS; it does not check which items already exist.
+
+```sh
+AWS_REGION=us-west-2 DYNAMODB_TABLE=Anime node scripts/import-anime.js
+```
+
+To insert missing items, run the same script with the explicit write flag:
+
+```sh
+AWS_REGION=us-west-2 DYNAMODB_TABLE=Anime node scripts/import-anime.js --write
+```
+
+The script uses the AWS SDK's normal credential chain (`AWS_PROFILE` may be set for a named local profile). The writing identity needs `dynamodb:PutItem` on the table. Each Put is conditional on `animeId` not already existing, so reruns skip existing records without overwriting or deleting them. The summary reports inserted, skipped, and failed counts; any failed write makes the command exit nonzero. Change the environment variables if your region or table differs.
 
 ### Elastic Beanstalk
 
