@@ -22,19 +22,29 @@ This is where all styling will be.
 
 ## Anime Search & Filter
 
-The search feature runs entirely in the browser with local sample data; it does not require AWS, an API, a database, or credentials.
+The Node server serves the existing pages and `GET /api/anime` from the same origin. `search.js` loads the records once, then applies the existing title and genre filters in the browser. Opening `search.html` as a file no longer works because it needs the API.
 
-To test it locally:
+### Local development
 
-1. Open `search.html` directly in a web browser, or serve the repository with a simple local web server and visit `/search.html`.
-2. Type part of an anime title in the search field. Matching is case-insensitive and updates immediately.
-3. Choose a genre to filter the cards. The title and genre filters can be used together.
-4. Enter a title that is not in the sample data to verify the empty state.
+Use Node.js 20 or later:
 
-Feature files:
+```sh
+npm install
+PORT=8080 AWS_DATA_MODE=mock npm start
+```
 
-- `search.html` contains the accessible search controls, results area, navigation, and footer.
-- `search.js` contains the local anime dataset, filtering logic, and card rendering.
-- `style.css` contains the responsive, feature-specific search styles.
-- `index.html`, `gallery.html`, and `downloads.html` include the Search navigation link.
-- `tests/search.test.js` verifies title matching, genre filtering, combined filters, empty input, and zero results using Node's built-in test runner (`node --test tests/search.test.js`).
+Open `http://localhost:8080/search.html`. Mock mode explicitly uses `mock-anime.json`; it makes no AWS calls. Run `npm test` for the search and API tests.
+
+To test against a real table locally, use `AWS_DATA_MODE=dynamodb` and provide a region and credentials through the normal AWS SDK credential chain (for example, an AWS profile):
+
+```sh
+PORT=8080 AWS_DATA_MODE=dynamodb AWS_REGION=us-east-2 DYNAMODB_TABLE=Anime npm start
+```
+
+Replace the example region and table name with yours. The default table name is `Anime`. The table must contain items with string `title` and `genre` attributes and a string `description` attribute; `image` is an optional URL or site-relative path. Genre values should match the options in `search.html` for filtering. The API scans all pages and returns the records as JSON. A DynamoDB error returns HTTP 502; mock records are never substituted in DynamoDB mode.
+
+### Elastic Beanstalk
+
+Use an Elastic Beanstalk **Node.js** environment with Node.js 20 or later. Deploy this repository as the application root; its `npm start` script runs `server.js`, which listens on the `PORT` provided by Elastic Beanstalk. Serve the pages through this application so `/api/anime` shares their origin.
+
+Before deployment, configure a DynamoDB table and records, set `AWS_REGION` to its region and `DYNAMODB_TABLE` to its name if it is not `Anime`, and set `AWS_DATA_MODE=dynamodb` (or leave it unset, which also selects DynamoDB). Grant the Elastic Beanstalk **EC2 instance profile** IAM role `dynamodb:Scan` on that table ARN. The AWS SDK uses the role automatically; do not put AWS keys in environment variables, repository files, or frontend code. This repository does not create the table, populate it, configure the role, or deploy the application.
