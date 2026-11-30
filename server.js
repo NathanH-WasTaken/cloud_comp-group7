@@ -13,8 +13,8 @@ function dynamoScan() {
     return (input) => client.send(new ScanCommand(input));
 }
 
-const REGION = process.env.AWS_REGION;
-const BUCKET = process.env.S3_BUCKET;
+const REGION = process.env.AWS_REGION || "us-east-2";
+const BUCKET = process.env.S3_BUCKET || "group7-anime-downloads";
 const MAX_BODY_BYTES = 900 * 1024;
 const IMAGE_TYPES = {
   "image/jpeg": "jpg",
