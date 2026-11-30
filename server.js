@@ -13,9 +13,9 @@ function dynamoScan() {
     return (input) => client.send(new ScanCommand(input));
 }
 
-function createServer({ mode = process.env.ANIME_DATA_SOURCE || 'dynamodb', table = process.env.DYNAMODB_TABLE || 'Anime', scanPage } = {}) {
+function createServer({ mode = process.env.AWS_DATA_MODE || 'dynamodb', table = process.env.DYNAMODB_TABLE || 'Anime', scanPage } = {}) {
     if (mode !== 'mock' && mode !== 'dynamodb') {
-        throw new Error('ANIME_DATA_SOURCE must be mock or dynamodb');
+        throw new Error('AWS_DATA_MODE must be mock or dynamodb');
     }
     const scan = mode === 'dynamodb' ? (scanPage || dynamoScan()) : null;
 
@@ -43,7 +43,13 @@ function createServer({ mode = process.env.ANIME_DATA_SOURCE || 'dynamodb', tabl
                 response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
                 response.end(JSON.stringify(records));
             } catch (error) {
-                console.error('DynamoDB Scan failed:', error);
+                console.error('Anime API load failed:', {
+                    error: error.name || 'Error',
+                    code: error.code,
+                    httpStatusCode: error.$metadata?.httpStatusCode,
+                    region: process.env.AWS_REGION || '(SDK default)',
+                    table
+                });
                 response.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
                 response.end(JSON.stringify({ error: 'Unable to load anime' }));
             }

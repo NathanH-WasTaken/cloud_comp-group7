@@ -30,15 +30,21 @@ Use Node.js 20 or later:
 
 ```sh
 npm install
-ANIME_DATA_SOURCE=mock npm start
+PORT=8080 AWS_DATA_MODE=mock npm start
 ```
 
 Open `http://localhost:8080/search.html`. Mock mode explicitly uses `mock-anime.json`; it makes no AWS calls. Run `npm test` for the search and API tests.
 
-To test against a real table locally, omit `ANIME_DATA_SOURCE=mock`, set `AWS_REGION` and optionally `DYNAMODB_TABLE`, and provide credentials through your normal AWS SDK credential chain (for example, an AWS profile). The default table name is `Anime`. The table must contain items with string `title` and `genre` attributes and a string `description` attribute; `image` is an optional URL or site-relative path. Genre values should match the options in `search.html` for filtering. The API scans all pages and returns the records as JSON. A DynamoDB error returns HTTP 502; mock records are never substituted in DynamoDB mode.
+To test against a real table locally, use `AWS_DATA_MODE=dynamodb` and provide a region and credentials through the normal AWS SDK credential chain (for example, an AWS profile):
+
+```sh
+PORT=8080 AWS_DATA_MODE=dynamodb AWS_REGION=us-east-2 DYNAMODB_TABLE=Anime npm start
+```
+
+Replace the example region and table name with yours. The default table name is `Anime`. The table must contain items with string `title` and `genre` attributes and a string `description` attribute; `image` is an optional URL or site-relative path. Genre values should match the options in `search.html` for filtering. The API scans all pages and returns the records as JSON. A DynamoDB error returns HTTP 502; mock records are never substituted in DynamoDB mode.
 
 ### Elastic Beanstalk
 
 Use an Elastic Beanstalk **Node.js** environment with Node.js 20 or later. Deploy this repository as the application root; its `npm start` script runs `server.js`, which listens on the `PORT` provided by Elastic Beanstalk. Serve the pages through this application so `/api/anime` shares their origin.
 
-Before deployment, configure a DynamoDB table and records, set `AWS_REGION` to its region and `DYNAMODB_TABLE` to its name if it is not `Anime`, and leave `ANIME_DATA_SOURCE` unset or set it to `dynamodb`. Grant the Elastic Beanstalk **EC2 instance profile** IAM role `dynamodb:Scan` on that table ARN. The AWS SDK uses the role automatically; do not put AWS keys in environment variables, repository files, or frontend code. This repository does not create the table, populate it, configure the role, or deploy the application.
+Before deployment, configure a DynamoDB table and records, set `AWS_REGION` to its region and `DYNAMODB_TABLE` to its name if it is not `Anime`, and set `AWS_DATA_MODE=dynamodb` (or leave it unset, which also selects DynamoDB). Grant the Elastic Beanstalk **EC2 instance profile** IAM role `dynamodb:Scan` on that table ARN. The AWS SDK uses the role automatically; do not put AWS keys in environment variables, repository files, or frontend code. This repository does not create the table, populate it, configure the role, or deploy the application.
