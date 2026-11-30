@@ -22,8 +22,8 @@
 
     <h1 style="text-align:center">Gallery Page</h1>
     <main class=search-page>
-        <button class="add-btn" type="button">+ Add Anime</button>
-        <form class = "login-box" id="add form " hidden>
+        <button class="add-btn" id ="add-btn" type="button">+ Add Anime</button>
+        <form class="login-box" id="add-form" hidden>
             <input id = "title" type = "text" placeholder = "Anime title" required><br>
             <select id = "genre" required>
                 <option value="">Select a genre</option>
@@ -34,9 +34,13 @@
                 <option value="Sports">Sports</option>
                 <option value="Thriller">Thriller</option>
             </select><br>
+            <input id ="description" type = "text" placeholder="Description" required><br>
+            <label for="image">Image (JPG, PNG or WebP, max 500 KB)</label><br>
+            <input id="image" type="file" accept="image/jpeg,image/png,image/webp" required><br>
+            <button type="submit">Save</button>
         </form>
 
-        <p class="result-summary" id = "gallery-message" aria-live = "polite"></p>
+        <p class="results-summary" id = "gallery-message" aria-live = "polite"></p>
         <div class = "anime-grid gallery-grid" id = "gallery-grid"></div>
     </main>
 
